@@ -1,0 +1,25 @@
+# Base PostgreSQL du User Service (database per service).
+# Lancer : docker compose up -d
+services:
+  users-db:
+    image: postgres:16
+    container_name: users-db
+    environment:
+      POSTGRES_DB: users_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"   # si 5432 est déjà pris (autre service), mettre "5433:5432" et DB_PORT=5433
+    volumes:
+      - users-db-data:/var/lib/postgresql/data
+
+  # Décommenter pour tester l'événement UtilisateurInscrit (UI : http://localhost:15672, guest/guest)
+  # rabbitmq:
+  #   image: rabbitmq:3-management
+  #   container_name: rabbitmq
+  #   ports:
+  #     - "5672:5672"
+  #     - "15672:15672"
+
+volumes:
+  users-db-data:

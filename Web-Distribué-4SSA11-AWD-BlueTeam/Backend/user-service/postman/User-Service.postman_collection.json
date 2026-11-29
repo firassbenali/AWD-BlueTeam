@@ -1,0 +1,385 @@
+{
+  "info": {
+    "name": "User Service - AWD 4SSA11",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "baseUrl = Gateway (http://localhost:8085) ou direct (http://localhost:8081). Lancer les requêtes dans l'ordre sur une base vide."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8085"
+    }
+  ],
+  "item": [
+    {
+      "name": "Scénario nominal",
+      "item": [
+        {
+          "name": "1 - Inscrire un client (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"taha.jaballah@esprit.tn\",\n  \"nom\": \"Jaballah\",\n  \"prenom\": \"Taha\",\n  \"telephone\": \"+21620123456\",\n  \"role\": \"CLIENT\",\n  \"adresse\": {\n    \"rue\": \"Rue de la Liberté 8\",\n    \"ville\": \"Ariana\",\n    \"codePostal\": \"2080\",\n    \"pays\": \"Tunisie\"\n  },\n  \"numeroPermis\": \"TN-PERMIS-0001\",\n  \"dateExpirationPermis\": \"2031-06-30\",\n  \"numeroCIN\": \"12345678\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2 - Inscrire un agent (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"agent.ariana@location.tn\",\n  \"nom\": \"Ben Salah\",\n  \"prenom\": \"Amine\",\n  \"telephone\": \"+21655111222\",\n  \"role\": \"AGENT\",\n  \"agenceId\": 1,\n  \"matricule\": \"AG-001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "3 - Inscrire un admin (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@location.tn\",\n  \"nom\": \"Admin\",\n  \"prenom\": \"Plateforme\",\n  \"role\": \"ADMIN\"\n}"
+            }
+          }
+        },
+        {
+          "name": "4 - Consulter un profil (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "1"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "5 - Modifier un profil (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "1"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Jaballah\",\n  \"prenom\": \"Taha\",\n  \"telephone\": \"+21698765432\",\n  \"adresse\": {\n    \"rue\": \"Avenue Habib Bourguiba 12\",\n    \"ville\": \"Tunis\",\n    \"codePostal\": \"1000\",\n    \"pays\": \"Tunisie\"\n  },\n  \"dateExpirationPermis\": \"2032-01-31\"\n}"
+            }
+          }
+        },
+        {
+          "name": "6 - Lister les clients (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users?role=CLIENT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "role",
+                  "value": "CLIENT"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "7 - Vérifier le permis (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/1/permis-validite?date=2026-12-20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "1",
+                "permis-validite"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-20"
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cas d'erreur",
+      "item": [
+        {
+          "name": "E1 - Email invalide (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"pas-un-email\",\n  \"nom\": \"Jaballah\",\n  \"prenom\": \"Taha\",\n  \"telephone\": \"+21620123456\",\n  \"role\": \"CLIENT\",\n  \"adresse\": {\n    \"rue\": \"Rue de la Liberté 8\",\n    \"ville\": \"Ariana\",\n    \"codePostal\": \"2080\",\n    \"pays\": \"Tunisie\"\n  },\n  \"numeroPermis\": \"TN-PERMIS-0001\",\n  \"dateExpirationPermis\": \"2031-06-30\",\n  \"numeroCIN\": \"12345678\"\n}"
+            }
+          }
+        },
+        {
+          "name": "E2 - Client sans permis (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"x@esprit.tn\",\n  \"nom\": \"X\",\n  \"prenom\": \"Y\",\n  \"role\": \"CLIENT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "E3 - Email déjà utilisé (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"taha.jaballah@esprit.tn\",\n  \"nom\": \"Jaballah\",\n  \"prenom\": \"Taha\",\n  \"telephone\": \"+21620123456\",\n  \"role\": \"CLIENT\",\n  \"adresse\": {\n    \"rue\": \"Rue de la Liberté 8\",\n    \"ville\": \"Ariana\",\n    \"codePostal\": \"2080\",\n    \"pays\": \"Tunisie\"\n  },\n  \"numeroPermis\": \"TN-PERMIS-0001\",\n  \"dateExpirationPermis\": \"2031-06-30\",\n  \"numeroCIN\": \"12345678\"\n}"
+            }
+          }
+        },
+        {
+          "name": "E4 - CIN déjà utilisée (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"autre@esprit.tn\",\n  \"nom\": \"Jaballah\",\n  \"prenom\": \"Taha\",\n  \"telephone\": \"+21620123456\",\n  \"role\": \"CLIENT\",\n  \"adresse\": {\n    \"rue\": \"Rue de la Liberté 8\",\n    \"ville\": \"Ariana\",\n    \"codePostal\": \"2080\",\n    \"pays\": \"Tunisie\"\n  },\n  \"numeroPermis\": \"TN-PERMIS-0002\",\n  \"dateExpirationPermis\": \"2031-06-30\",\n  \"numeroCIN\": \"12345678\"\n}"
+            }
+          }
+        },
+        {
+          "name": "E5 - Profil inexistant (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "9999"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "E6 - Modifier inexistant (404)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "9999"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Jaballah\",\n  \"prenom\": \"Taha\",\n  \"telephone\": \"+21698765432\",\n  \"adresse\": {\n    \"rue\": \"Avenue Habib Bourguiba 12\",\n    \"ville\": \"Tunis\",\n    \"codePostal\": \"1000\",\n    \"pays\": \"Tunisie\"\n  },\n  \"dateExpirationPermis\": \"2032-01-31\"\n}"
+            }
+          }
+        },
+        {
+          "name": "E7 - Permis d'un agent (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/2/permis-validite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "2",
+                "permis-validite"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}
