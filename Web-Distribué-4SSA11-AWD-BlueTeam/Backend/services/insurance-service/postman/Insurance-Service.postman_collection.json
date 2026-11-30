@@ -1,0 +1,37 @@
+{
+  "info": {
+    "name": "Insurance Service (via API Gateway)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gateway", "value": "http://localhost:8090" }
+  ],
+  "item": [
+    { "name": "Lister les formules", "request": { "method": "GET", "url": "{{gateway}}/api/insurances" } },
+    { "name": "Formule par id", "request": { "method": "GET", "url": "{{gateway}}/api/insurances/1" } },
+    { "name": "Creer une formule", "request": { "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Premium\",\n  \"type\": \"TOUS_RISQUES\",\n  \"description\": \"Zero franchise\",\n  \"prixParJour\": 50.00,\n  \"franchise\": 0,\n  \"plafondCouverture\": 150000.00\n}" },
+        "url": "{{gateway}}/api/insurances" } },
+    { "name": "Modifier une formule", "request": { "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Confort\",\n  \"type\": \"CONFORT\",\n  \"description\": \"RC + bris de glace + vol\",\n  \"prixParJour\": 22.00,\n  \"franchise\": 800.00,\n  \"plafondCouverture\": 50000.00\n}" },
+        "url": "{{gateway}}/api/insurances/2" } },
+    { "name": "Desactiver une formule", "request": { "method": "DELETE", "url": "{{gateway}}/api/insurances/4" } },
+    { "name": "Declarer un sinistre", "request": { "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"reservationId\": 45,\n  \"vehiculeId\": 7,\n  \"clientId\": 3,\n  \"assuranceId\": 2,\n  \"dateSinistre\": \"2026-11-28\",\n  \"type\": \"ACCIDENT\",\n  \"description\": \"Pare-choc avant endommage\",\n  \"montantEstime\": 1800.00\n}" },
+        "url": "{{gateway}}/api/claims" } },
+    { "name": "Lister les sinistres", "request": { "method": "GET", "url": "{{gateway}}/api/claims" } },
+    { "name": "Sinistre par id", "request": { "method": "GET", "url": "{{gateway}}/api/claims/1" } },
+    { "name": "Sinistres d'une reservation", "request": { "method": "GET", "url": "{{gateway}}/api/claims/reservation/45" } },
+    { "name": "Passer en expertise", "request": { "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"statut\": \"EN_EXPERTISE\" }" },
+        "url": "{{gateway}}/api/claims/1/status" } },
+    { "name": "Transition interdite (409)", "request": { "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"statut\": \"DECLARE\" }" },
+        "url": "{{gateway}}/api/claims/1/status" } }
+  ]
+}
