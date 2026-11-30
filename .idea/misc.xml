@@ -6,6 +6,11 @@
       <list>
         <option value="$PROJECT_DIR$/Web-Distribué-4SSA11-AWD-BlueTeam/Backend/user-service/pom.xml" />
         <option value="$PROJECT_DIR$/Web-Distribué-4SSA11-AWD-BlueTeam/Backend/eureka-server/pom.xml" />
+        <option value="$PROJECT_DIR$/Web-Distribué-4SSA11-AWD-BlueTeam/Backend/gateway/pom.xml" />
+        <option value="$PROJECT_DIR$/Web-Distribué-4SSA11-AWD-BlueTeam/Backend/services/maintenance-service/maintenance-service/pom.xml" />
+        <option value="$PROJECT_DIR$/Web-Distribué-4SSA11-AWD-BlueTeam/Backend/services/payment-service/pom.xml" />
+        <option value="$PROJECT_DIR$/Web-Distribué-4SSA11-AWD-BlueTeam/Backend/services/user-service/pom.xml" />
+        <option value="$PROJECT_DIR$/Web-Distribué-4SSA11-AWD-BlueTeam/Backend/services/vehicle-service/pom.xml" />
       </list>
     </option>
   </component>
