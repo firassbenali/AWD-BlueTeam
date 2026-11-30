@@ -1,0 +1,8 @@
+package tn.esprit.vehicleservice.exception;
+
+public class ConflictException extends RuntimeException {
+
+    public ConflictException(String message) {
+        super(message);
+    }
+}
