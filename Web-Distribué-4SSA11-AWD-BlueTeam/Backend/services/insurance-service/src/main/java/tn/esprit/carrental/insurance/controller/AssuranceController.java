@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.carrental.insurance.dto.AssuranceRequest;
 import tn.esprit.carrental.insurance.dto.AssuranceResponse;
+import tn.esprit.carrental.insurance.dto.PrixAssuranceResponse;
 import tn.esprit.carrental.insurance.service.AssuranceService;
 
 import java.util.List;
@@ -36,6 +37,16 @@ public class AssuranceController {
     @ApiResponse(responseCode = "404", description = "Formule introuvable")
     public AssuranceResponse findById(@PathVariable Long id) {
         return assuranceService.findById(id);
+    }
+
+    @GetMapping("/{id}/prix")
+    @Operation(summary = "Calculer le prix de l'assurance pour une location (utilisable par Reservation)")
+    @ApiResponse(responseCode = "200", description = "Prix calculé : prixParJour x nbJours")
+    @ApiResponse(responseCode = "400", description = "nbJours manquant ou inférieur à 1")
+    @ApiResponse(responseCode = "404", description = "Formule introuvable")
+    @ApiResponse(responseCode = "409", description = "Formule désactivée")
+    public PrixAssuranceResponse calculerPrix(@PathVariable Long id, @RequestParam int nbJours) {
+        return assuranceService.calculerPrix(id, nbJours);
     }
 
     @PostMapping

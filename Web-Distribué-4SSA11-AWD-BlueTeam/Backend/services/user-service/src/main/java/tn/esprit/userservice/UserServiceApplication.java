@@ -8,7 +8,7 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 @SpringBootApplication
 @EnableDiscoveryClient
-@OpenAPIDefinition(servers = @Server(url = "/"))   // Swagger appelle l'adresse affichée dans le navigateur
+@OpenAPIDefinition(servers = @Server(url = "${app.gateway.url:http://localhost:8090}", description = "API Gateway"))   // Swagger passe toujours par la Gateway
 public class UserServiceApplication {
 
     public static void main(String[] args) {

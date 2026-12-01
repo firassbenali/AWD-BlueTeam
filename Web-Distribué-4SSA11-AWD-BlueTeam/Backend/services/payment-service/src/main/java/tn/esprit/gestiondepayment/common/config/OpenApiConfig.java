@@ -13,13 +13,14 @@ import java.util.List;
 public class OpenApiConfig {
 
     @Bean
-    public OpenAPI paymentOpenApi(@Value("${server.port:8084}") String port) {
+    public OpenAPI paymentOpenApi(@Value("${app.gateway.url:http://localhost:8090}") String gatewayUrl) {
         return new OpenAPI()
                 .info(new Info()
                         .title("Payment Management API")
                         .version("1.0.0")
                         .description("Payment microservice: paiements, factures and cautions (MongoDB). "
                                 + "Registered in Eureka as PAYMENT."))
-                .servers(List.of(new Server().url("http://localhost:" + port).description("Local")));
+                // Swagger "Try it out" passe toujours par l API Gateway
+                .servers(List.of(new Server().url(gatewayUrl).description("API Gateway")));
     }
 }
