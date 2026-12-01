@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
  * Stratégie JOINED : une table "users" + une table par sous-classe.
  * Un ADMIN est un simple User (pas de sous-classe).
  * NB : la table s'appelle "users" car "user" est un mot réservé en PostgreSQL.
- * Aucun mot de passe ici : l'authentification est gérée par Keycloak.
+ * Le mot de passe est stocké haché (BCrypt), jamais en clair. Authentification par JWT (POST /api/auth/login).
  */
 @Entity
 @Table(name = "users")
@@ -30,6 +30,10 @@ public class User {
     private String prenom;
 
     private String telephone;
+
+    /** Hash BCrypt du mot de passe (jamais renvoyé par l'API). */
+    @Column(name = "password_hash", length = 100)
+    private String passwordHash;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -62,6 +66,9 @@ public class User {
 
     public String getTelephone() { return telephone; }
     public void setTelephone(String telephone) { this.telephone = telephone; }
+
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
 
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }

@@ -40,6 +40,7 @@ public class UserController {
     @ApiResponse(responseCode = "201", description = "Utilisateur créé (en-tête Location)")
     @ApiResponse(responseCode = "400", description = "Requête invalide")
     @ApiResponse(responseCode = "409", description = "Email, CIN, permis ou matricule déjà utilisé")
+    @io.swagger.v3.oas.annotations.security.SecurityRequirements   // public : pas besoin de token pour s'inscrire
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
         UserResponse created = userService.register(request);

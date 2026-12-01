@@ -1,6 +1,7 @@
 package tn.esprit.userservice.service;
 
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.userservice.dto.PermisValiditeResponse;
@@ -34,17 +35,20 @@ public class UserServiceImpl implements IUserService {
     private final AgentRepository agentRepository;
     private final UserMapper mapper;
     private final ApplicationEventPublisher eventPublisher;
+    private final PasswordEncoder passwordEncoder;
 
     public UserServiceImpl(UserRepository userRepository,
                            ClientRepository clientRepository,
                            AgentRepository agentRepository,
                            UserMapper mapper,
-                           ApplicationEventPublisher eventPublisher) {
+                           ApplicationEventPublisher eventPublisher,
+                           PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.clientRepository = clientRepository;
         this.agentRepository = agentRepository;
         this.mapper = mapper;
         this.eventPublisher = eventPublisher;
+        this.passwordEncoder = passwordEncoder;
     }
 
     // ------------------------------------------------------------------ inscription
@@ -65,6 +69,7 @@ public class UserServiceImpl implements IUserService {
         };
 
         user.setEmail(email);
+        user.setPasswordHash(passwordEncoder.encode(req.password()));   // BCrypt, jamais en clair
         user.setNom(req.nom().trim());
         user.setPrenom(req.prenom().trim());
         user.setTelephone(req.telephone());

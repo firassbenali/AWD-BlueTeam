@@ -1,6 +1,9 @@
 package tn.esprit.vehicleservice.config;
 
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.servers.Server;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,6 +22,10 @@ public class OpenApiConfig {
                 .version("1.0.0")
                 .description("Vehicle catalogue, availability and status management"))
                 // Swagger "Try it out" passe toujours par l'API Gateway
-                .servers(List.of(new Server().url(gatewayUrl).description("API Gateway")));
+                .servers(List.of(new Server().url(gatewayUrl).description("API Gateway")))
+                // Bouton "Authorize" : le token JWT obtenu via POST /api/auth/login
+                .components(new Components().addSecuritySchemes("bearerAuth",
+                        new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
+                .addSecurityItem(new SecurityRequirement().addList("bearerAuth"));
     }
 }
