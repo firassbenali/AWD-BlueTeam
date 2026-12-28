@@ -1,0 +1,133 @@
+# Toute la plateforme dans Docker (chapitre 9).
+# Lancer  : docker compose up -d --build
+# Arrêter : docker compose down        (ajouter -v pour effacer aussi les données)
+name: autoloc
+
+# Réglages communs à tous les microservices
+x-java: &java
+  JAVA_TOOL_OPTIONS: -Xmx256m
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+  EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+
+services:
+
+  # ---------- Bases de données et RabbitMQ ----------
+  postgres:            # User et Reservation
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: "0000"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d reservations_db"]
+      interval: 5s
+      retries: 20
+
+  mysql:               # Vehicle, Maintenance et Insurance
+    image: mysql:8.4
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"     # comme XAMPP ; base non accessible hors de Docker
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      retries: 30
+
+  mongo:               # Payment
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+
+  rabbitmq:            # Interface : http://localhost:15673 (guest / guest)
+    image: rabbitmq:4-management
+    ports:
+      - "15673:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  # ---------- Eureka et Gateway ----------
+  eureka:              # http://localhost:8761
+    build: ./eureka-server
+    image: autoloc/eureka
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx256m
+    ports:
+      - "8761:8761"
+
+  gateway:             # http://localhost:8090/swagger-ui.html
+    build: ./gateway
+    image: autoloc/gateway
+    environment: *java
+    ports:
+      - "8090:8090"
+    depends_on: [eureka]
+
+  # ---------- Microservices ----------
+  user-service:
+    build: ./services/user-service
+    image: autoloc/user-service
+    environment:
+      <<: *java
+      DB_HOST: postgres
+      RABBITMQ_HOST: rabbitmq
+    depends_on: &postgres-rabbit
+      eureka: { condition: service_started }
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  reservation-service:
+    build: ./services/reservation-service
+    image: autoloc/reservation-service
+    environment:
+      <<: *java
+      DB_HOST: postgres
+      RABBITMQ_HOST: rabbitmq
+    depends_on: *postgres-rabbit
+
+  vehicle-service:
+    build: ./services/vehicle-service
+    image: autoloc/vehicle-service
+    environment:
+      <<: *java
+      DB_HOST: mysql
+    depends_on: &mysql
+      eureka: { condition: service_started }
+      mysql: { condition: service_healthy }
+
+  maintenance-service:
+    build: ./services/maintenance-service/maintenance-service
+    image: autoloc/maintenance-service
+    environment:
+      <<: *java
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/maintenance_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+    depends_on: *mysql
+
+  insurance-service:
+    build: ./services/insurance-service
+    image: autoloc/insurance-service
+    environment:
+      <<: *java
+      DB_HOST: mysql
+    depends_on: *mysql
+
+  payment-service:
+    build: ./services/payment-service
+    image: autoloc/payment-service
+    environment:
+      <<: *java
+      SPRING_MONGODB_URI: mongodb://mongo:27017/payment
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      eureka: { condition: service_started }
+      mongo: { condition: service_started }
+      rabbitmq: { condition: service_healthy }
+
+volumes:
+  postgres-data:
+  mysql-data:
+  mongo-data:

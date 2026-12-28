@@ -1,5 +1,13 @@
-FROM eclipse-temurin:17-jre-alpine
+# Étape 1 : Maven crée le fichier .jar
+FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
-COPY target/*.jar app.jar
+COPY pom.xml .
+COPY src ./src
+RUN --mount=type=cache,target=/root/.m2 mvn -q -B clean package -DskipTests
+
+# Étape 2 : image finale, avec Java et le .jar seulement
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8082
 ENTRYPOINT ["java", "-jar", "app.jar"]

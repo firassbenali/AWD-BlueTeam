@@ -1,5 +1,6 @@
 package tn.esprit.reservationservice.common.exception;
 
+import feign.FeignException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -31,6 +32,15 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleConflict(ConflictException ex) {
         ProblemDetail detail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
         detail.setTitle("Conflit métier");
+        return detail;
+    }
+
+    /** user-service sécurisé par Keycloak a refusé l'appel : token absent ou expiré. */
+    @ExceptionHandler(FeignException.Unauthorized.class)
+    public ProblemDetail handleUnauthorized(FeignException.Unauthorized ex) {
+        ProblemDetail detail = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED,
+                "Token manquant ou expiré : user-service a refusé l'appel");
+        detail.setTitle("Non authentifié");
         return detail;
     }
 

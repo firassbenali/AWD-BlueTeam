@@ -9,7 +9,7 @@ import tn.esprit.reservationservice.dto.PermisValiditeResponse;
 
 import java.time.LocalDate;
 
-@FeignClient(name = "user-service")
+@FeignClient(name = "user-service", configuration = TokenRelayConfig.class)
 public interface UserClient {
 
     @GetMapping("/api/users/{id}/permis-validite")

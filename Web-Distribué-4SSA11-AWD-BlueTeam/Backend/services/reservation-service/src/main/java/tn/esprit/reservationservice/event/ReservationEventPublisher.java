@@ -2,6 +2,7 @@ package tn.esprit.reservationservice.event;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -73,7 +74,12 @@ public class ReservationEventPublisher {
                 "montant", r.getMontant(),
                 "statut", r.getStatut().name()
         );
-        rabbitTemplate.convertAndSend(exchange, routingKey, payload);
-        log.info("Événement {} publié sur {} ({})", eventType, exchange, routingKey);
+        try {
+            rabbitTemplate.convertAndSend(exchange, routingKey, payload);
+            log.info("Événement {} publié sur {} ({})", eventType, exchange, routingKey);
+        } catch (AmqpException e) {
+            // RabbitMQ en panne : la réservation reste valide
+            log.warn("RabbitMQ indisponible, événement {} non publié : {}", eventType, e.getMessage());
+        }
     }
 }

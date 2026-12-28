@@ -79,6 +79,11 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Securite Keycloak (chapitre 8, atelier 2) : user-service est un OAuth2 Resource Server -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
         <!-- Securite : hachage des mots de passe (BCrypt) -->
         <dependency>
             <groupId>org.springframework.security</groupId>
