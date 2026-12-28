@@ -1,0 +1,59 @@
+{
+  "realm": "AutoLocKeycloak",
+  "enabled": true,
+  "displayName": "AutoLoc",
+  "accessTokenLifespan": 3600,
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "CLIENT", "description": "Client qui loue une voiture" },
+      { "name": "AGENT", "description": "Agent de l'agence" },
+      { "name": "ADMIN", "description": "Administrateur de la plateforme" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "gateway",
+      "name": "API Gateway AutoLoc",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:8090/*"],
+      "webOrigins": ["http://localhost:8090"]
+    }
+  ],
+  "users": [
+    {
+      "username": "client@autoloc.tn",
+      "email": "client@autoloc.tn",
+      "emailVerified": true,
+      "firstName": "Client",
+      "lastName": "Test",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "client123", "temporary": false }],
+      "realmRoles": ["CLIENT"]
+    },
+    {
+      "username": "agent@autoloc.tn",
+      "email": "agent@autoloc.tn",
+      "emailVerified": true,
+      "firstName": "Agent",
+      "lastName": "Test",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "agent123", "temporary": false }],
+      "realmRoles": ["AGENT"]
+    },
+    {
+      "username": "admin@autoloc.tn",
+      "email": "admin@autoloc.tn",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Test",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "admin123", "temporary": false }],
+      "realmRoles": ["ADMIN"]
+    }
+  ]
+}

@@ -9,6 +9,15 @@ x-java: &java
   EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
   EUREKA_INSTANCE_PREFERIPADDRESS: "true"
 
+# Securite (chapitre 8) : jwt par defaut, ou keycloak avec
+#   SECURITY_MODE=keycloak docker compose --profile keycloak up -d
+# iss du token = adresse vue par le navigateur (localhost:8180) ;
+# cles de signature lues dans le reseau Docker (keycloak:8080).
+x-security: &security
+  SECURITY_MODE: ${SECURITY_MODE:-jwt}
+  KEYCLOAK_ISSUER: http://localhost:8180/realms/AutoLocKeycloak
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/AutoLocKeycloak/protocol/openid-connect/certs
+
 services:
 
   # ---------- Bases de données et RabbitMQ ----------
@@ -50,6 +59,22 @@ services:
       timeout: 10s
       retries: 20
 
+  # ---------- Keycloak (chapitre 8), seulement avec --profile keycloak ----------
+  keycloak:            # http://localhost:8180 (console : admin / admin)
+    image: quay.io/keycloak/keycloak:26.0
+    profiles: [keycloak]
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./docker/keycloak/autoloc-realm.json:/opt/keycloak/data/import/autoloc-realm.json:ro
+    ports:
+      - "8180:8080"        # 8080 du PC souvent pris (Oracle)
+
   # ---------- Eureka et Gateway ----------
   eureka:              # http://localhost:8761
     build: ./eureka-server
@@ -62,7 +87,8 @@ services:
   gateway:             # http://localhost:8090/swagger-ui.html
     build: ./gateway
     image: autoloc/gateway
-    environment: *java
+    environment:
+      <<: [*java, *security]
     ports:
       - "8090:8090"
     depends_on: [eureka]
@@ -72,7 +98,7 @@ services:
     build: ./services/user-service
     image: autoloc/user-service
     environment:
-      <<: *java
+      <<: [*java, *security]
       DB_HOST: postgres
       RABBITMQ_HOST: rabbitmq
     depends_on: &postgres-rabbit
