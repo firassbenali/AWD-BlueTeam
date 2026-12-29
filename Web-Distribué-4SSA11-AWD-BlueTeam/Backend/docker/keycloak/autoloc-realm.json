@@ -3,12 +3,29 @@
   "enabled": true,
   "displayName": "AutoLoc",
   "accessTokenLifespan": 3600,
-  "registrationAllowed": false,
+  "registrationAllowed": true,
   "roles": {
     "realm": [
-      { "name": "CLIENT", "description": "Client qui loue une voiture" },
-      { "name": "AGENT", "description": "Agent de l'agence" },
-      { "name": "ADMIN", "description": "Administrateur de la plateforme" }
+      {
+        "name": "CLIENT",
+        "description": "Client qui loue une voiture"
+      },
+      {
+        "name": "AGENT",
+        "description": "Agent de l'agence"
+      },
+      {
+        "name": "ADMIN",
+        "description": "Administrateur de la plateforme"
+      },
+      {
+        "name": "offline_access",
+        "description": "${role_offline-access}"
+      },
+      {
+        "name": "uma_authorization",
+        "description": "${role_uma_authorization}"
+      }
     ]
   },
   "clients": [
@@ -20,8 +37,18 @@
       "protocol": "openid-connect",
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": true,
-      "redirectUris": ["http://localhost:8090/*"],
-      "webOrigins": ["http://localhost:8090"]
+      "redirectUris": [
+        "http://localhost:4200/*",
+        "http://localhost:8090/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200",
+        "http://localhost:8090"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      }
     }
   ],
   "users": [
@@ -32,8 +59,16 @@
       "firstName": "Client",
       "lastName": "Test",
       "enabled": true,
-      "credentials": [{ "type": "password", "value": "client123", "temporary": false }],
-      "realmRoles": ["CLIENT"]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "client123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CLIENT"
+      ]
     },
     {
       "username": "agent@autoloc.tn",
@@ -42,8 +77,16 @@
       "firstName": "Agent",
       "lastName": "Test",
       "enabled": true,
-      "credentials": [{ "type": "password", "value": "agent123", "temporary": false }],
-      "realmRoles": ["AGENT"]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "agent123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "AGENT"
+      ]
     },
     {
       "username": "admin@autoloc.tn",
@@ -52,8 +95,32 @@
       "firstName": "Admin",
       "lastName": "Test",
       "enabled": true,
-      "credentials": [{ "type": "password", "value": "admin123", "temporary": false }],
-      "realmRoles": ["ADMIN"]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN"
+      ]
     }
-  ]
+  ],
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "rememberMe": true,
+  "defaultRole": {
+    "name": "default-roles-autolockeycloak",
+    "description": "Rôles donnés à chaque nouvel utilisateur",
+    "composite": true,
+    "composites": {
+      "realm": [
+        "offline_access",
+        "uma_authorization",
+        "CLIENT"
+      ]
+    }
+  }
 }

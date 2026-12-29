@@ -153,6 +153,15 @@ services:
       mongo: { condition: service_started }
       rabbitmq: { condition: service_healthy }
 
+  # ---------- Frontend Angular (connexion Keycloak) : http://localhost:4200 ----------
+  frontend:
+    build: ../Frontend/autoloc-web
+    image: autoloc/frontend
+    profiles: [keycloak]
+    ports:
+      - "4200:80"
+    depends_on: [gateway, keycloak]
+
 volumes:
   postgres-data:
   mysql-data:

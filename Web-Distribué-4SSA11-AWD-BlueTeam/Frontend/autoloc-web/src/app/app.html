@@ -1,0 +1,23 @@
+<header class="topbar">
+  <a class="brand" routerLink="/vehicules"><span class="brand-mark">A</span> AutoLoc</a>
+  <nav>
+    <a routerLink="/vehicules" routerLinkActive="active">Véhicules</a>
+    @if (auth.hasRole('CLIENT')) {
+      <a routerLink="/reservations" routerLinkActive="active">Mes réservations</a>
+      <a routerLink="/sinistres" routerLinkActive="active">Mes sinistres</a>
+    }
+    @if (auth.isStaff()) {
+      <a routerLink="/agent/reservations" routerLinkActive="active">Réservations</a>
+      <a routerLink="/agent/sinistres" routerLinkActive="active">Sinistres</a>
+      <a routerLink="/agent/paiements" routerLinkActive="active">Paiements</a>
+    }
+  </nav>
+  <div class="user">
+    <a class="user-name" routerLink="/profil" title="{{ auth.email() }}">{{ auth.name() }}</a>
+    <span class="role role-{{ auth.mainRole() }}">{{ auth.mainRole() }}</span>
+    <button class="ghost" type="button" (click)="auth.logout()">Déconnexion</button>
+  </div>
+</header>
+<main class="page">
+  <router-outlet />
+</main>

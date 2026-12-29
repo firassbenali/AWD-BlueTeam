@@ -15,6 +15,9 @@ public interface IUserService {
 
     UserResponse getById(Long id);
 
+    /** Profil de l'utilisateur connecte, retrouve par l'email de son token. */
+    UserResponse getByEmail(String email);
+
     UserResponse update(Long id, UpdateUserRequest request);
 
     List<UserResponse> getAll(Role role);

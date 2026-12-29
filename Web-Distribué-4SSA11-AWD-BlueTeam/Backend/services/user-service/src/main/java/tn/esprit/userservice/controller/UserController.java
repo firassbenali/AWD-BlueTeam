@@ -7,6 +7,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tn.esprit.userservice.dto.PermisValiditeResponse;
@@ -49,6 +51,27 @@ public class UserController {
                 .buildAndExpand(created.id())
                 .toUri();
         return ResponseEntity.created(location).body(created);
+    }
+
+    /**
+     * Profil de l'utilisateur connecte (utilise par le Frontend).
+     * Mode keycloak : email lu dans le token Keycloak verifie par ce service.
+     * Mode jwt : email transmis par la Gateway dans l'en-tete X-User-Email.
+     */
+    @Operation(summary = "Mon profil : l'utilisateur du token")
+    @ApiResponse(responseCode = "200", description = "Profil trouvé")
+    @ApiResponse(responseCode = "404", description = "Aucun profil pour cet email : compléter l'inscription")
+    @GetMapping("/me")
+    public UserResponse me(@RequestHeader(value = "X-User-Email", required = false) String headerEmail,
+                           Authentication authentication) {
+        String email = headerEmail;
+        if (authentication instanceof JwtAuthenticationToken jwt) {
+            email = jwt.getToken().getClaimAsString("email");
+        }
+        if (email == null || email.isBlank()) {
+            throw new tn.esprit.userservice.exception.InvalidRequestException("Utilisateur non identifié : token sans email.");
+        }
+        return userService.getByEmail(email);
     }
 
     @Operation(summary = "Consulter un profil")

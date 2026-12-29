@@ -138,6 +138,14 @@ public class UserServiceImpl implements IUserService {
 
     @Override
     @Transactional(readOnly = true)
+    public UserResponse getByEmail(String email) {
+        return userRepository.findByEmail(email.trim().toLowerCase())
+                .map(mapper::toResponse)
+                .orElseThrow(() -> new ResourceNotFoundException("Aucun profil pour " + email));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<UserResponse> getAll(Role role) {
         List<User> users = (role == null) ? userRepository.findAll() : userRepository.findByRole(role);
         return users.stream().map(mapper::toResponse).toList();
